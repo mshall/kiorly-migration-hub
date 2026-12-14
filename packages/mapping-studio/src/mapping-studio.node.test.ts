@@ -5,10 +5,10 @@ import { bulkApproveSafe, classifyRisk, suggestMappings } from "./mapping-studio
 describe("Mapping studio", () => {
   it("suggests matches and refuses bulk approve for clinical fields", () => {
     const suggestions = suggestMappings(
-      ["patient_name", "diagnosis_code", "amount_due"],
+      ["full_name", "diagnosis_code", "amount_due"],
       ["fullName", "diagnosisCode", "amountDue"],
     );
-    assert.equal(suggestions.some((s) => s.sourceField === "patient_name"), true);
+    assert.equal(suggestions.some((s) => s.sourceField === "full_name"), true);
     assert.equal(classifyRisk("diagnosis_code"), "CLINICAL");
     const clinical = suggestions.find((s) => /diagnos/i.test(s.sourceField));
     assert.ok(clinical);
