@@ -5,8 +5,9 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { MH_REGISTERED_EXTRACT_ADAPTERS } from "./adapter-registry.core";
 import {
   MH_CONNECTOR_SDK_CONTRACT_VERSION,
@@ -15,9 +16,10 @@ import {
 } from "./connector-sdk.core";
 
 const REQUIRED_CAPS = ["SCHEMA_DISCOVERY", "READ_ONLY_EXTRACT", "ESTIMATE"] as const;
+const HERE = dirname(fileURLToPath(import.meta.url));
 
 function fixturesDir(): string {
-  return join(__dirname, "..", "fixtures");
+  return join(HERE, "..", "fixtures");
 }
 
 function fixturePayload(adapter: MhConnectorAdapter): string | Uint8Array {
