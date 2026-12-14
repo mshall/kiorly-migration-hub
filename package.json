@@ -1,0 +1,24 @@
+{
+  "name": "kiorly-migration-hub",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Kiorly Universal Migration Platform — independent shared service",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test:unit": "node --import tsx --test packages/migration-core/src/**/*.node.test.ts packages/*/src/**/*.node.test.ts apps/*/src/**/*.node.test.ts tests/architecture/**/*.node.test.ts",
+    "test:architecture": "node --import tsx --test tests/architecture/**/*.node.test.ts",
+    "start:api": "npm run start:dev -w @kiorly/migration-api",
+    "typecheck": "tsc -p packages/migration-core/tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

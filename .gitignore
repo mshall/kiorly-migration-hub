@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.log
+.env
+.env.*
+apps/migration-api/src/generated/
+.DS_Store
+coverage/

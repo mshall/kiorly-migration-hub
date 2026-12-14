@@ -1,0 +1,124 @@
+// Independent Migration Hub persistence — separate DB/role from product operational DBs.
+// Pilot may share the PostgreSQL cluster; never share product tables.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("MH_DATABASE_URL")
+}
+
+model MigrationProject {
+  id              String   @id @default(cuid())
+  tenantRef       String
+  prospectRef     String?
+  commercialRef   String?
+  primaryProduct  String
+  countryCode     String
+  residencyCell   String
+  status          String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  jobs            MigrationJob[]
+
+  @@index([tenantRef])
+  @@map("mh_migration_project")
+}
+
+model MigrationJob {
+  id                 String   @id @default(cuid())
+  projectId          String
+  project            MigrationProject @relation(fields: [projectId], references: [id])
+  stage              String
+  executionPlanFp    String?
+  connectorId        String?
+  connectorVersion   String?
+  executionProvider  String?
+  residencyCell      String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  stageEvents        MigrationStageEvent[]
+  checkpoints        MigrationCheckpoint[]
+
+  @@index([projectId, stage])
+  @@map("mh_migration_job")
+}
+
+model MigrationStageEvent {
+  id        String   @id @default(cuid())
+  jobId     String
+  job       MigrationJob @relation(fields: [jobId], references: [id])
+  fromStage String?
+  toStage   String
+  actorRef  String?
+  evidence  Json?
+  createdAt DateTime @default(now())
+
+  @@index([jobId, createdAt])
+  @@map("mh_migration_stage_event")
+}
+
+model MigrationCheckpoint {
+  id        String   @id @default(cuid())
+  jobId     String
+  job       MigrationJob @relation(fields: [jobId], references: [id])
+  kind      String
+  payload   Json
+  createdAt DateTime @default(now())
+
+  @@index([jobId])
+  @@map("mh_migration_checkpoint")
+}
+
+model TargetProductRegistration {
+  id                   String   @id @default(cuid())
+  productId            String   @unique
+  adapterVersion       String
+  manifest             Json
+  certificationStatus  String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("mh_target_product_registration")
+}
+
+model ConnectorDefinition {
+  id          String   @id @default(cuid())
+  connectorId String   @unique
+  vendor      String
+  product     String
+  manifest    Json
+  status      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("mh_connector_definition")
+}
+
+model CountryPolicy {
+  id          String   @id @default(cuid())
+  countryCode String   @unique
+  version     String
+  pack        Json
+  status      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("mh_country_policy")
+}
+
+model AgentDevice {
+  id           String   @id @default(cuid())
+  tenantRef    String
+  deviceId     String
+  os           String
+  enrolledAt   DateTime @default(now())
+  revokedAt    DateTime?
+  lastSeenAt   DateTime?
+
+  @@unique([tenantRef, deviceId])
+  @@map("mh_agent_device")
+}

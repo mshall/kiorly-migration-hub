@@ -1,0 +1,17 @@
+{
+  "name": "@kiorly/migration-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start:dev": "node --import tsx src/main.ts",
+    "test": "node --import tsx --test src/**/*.node.test.ts"
+  },
+  "dependencies": {
+    "@kiorly/migration-core": "*",
+    "@kiorly/migration-country-policy-sdk": "*",
+    "@kiorly/migration-execution-provider-sdk": "*",
+    "@kiorly/migration-execution-router": "*",
+    "@kiorly/migration-target-adapter-sdk": "*"
+  }
+}
