@@ -17,6 +17,10 @@ Evidence date: 15 Dec 2026 (Asia/Qatar). Labels are evidence-bound; do not upgra
 | Migration API binary | `apps/migration-api` | STUB_ONLY | Health/ready HTTP; Nest Wave 1 |
 | Hub Prisma schema | `apps/migration-api/prisma/schema.prisma` | IMPLEMENTED_UNVERIFIED | Schema only; no migrate deploy yet |
 | Connector Studio / Windows Agent binary | — | MISSING / EXTERNAL_BLOCKED | Signing cert required for prod agent |
+| Agent enrollment protocol | `packages/agent-protocol` | FIXTURE_TESTED | Short-lived EnrollmentToken; capability negotiation rejects remote_shell / arbitrary_exec / privilege_escalation |
+| Portable migration agent profile | `apps/portable-migration-agent` | BUILT (docs) / EXTERNAL_BLOCKED (binary) | Same core as installed agent; temporary execution + cleanup; not zero-install |
+| DB connectors mssql/access/sqlite/postgres | `packages/connectors-database` | FIXTURE_TESTED | describeCapabilities + planExtraction; no live DB; never modify source schema/permissions |
+| Backup restore-in-isolation | `packages/connectors-backup` | FIXTURE_TESTED | Quarantine + checksum stubs; no arbitrary SQL in privileged env |
 | Cloud Browser RPA | — | MISSING | Wave 2 |
 | Six vertical product receivers | product repos | PARTIAL | Clinic receivers exist; others SCAFFOLD |
 | Contracts catalogue `migration.*` flags | `kiorly-contracts` | MISSING | Publish Wave 0/1 |
