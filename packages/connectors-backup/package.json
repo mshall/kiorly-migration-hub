@@ -1,0 +1,11 @@
+{
+  "name": "@kiorly/migration-connectors-backup",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "description": "Authorized backup restore-in-isolation model — quarantine + checksum stubs; no arbitrary SQL in privileged env"
+}

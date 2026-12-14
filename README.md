@@ -13,8 +13,12 @@ Independent shared platform service for universal, authorized data migration ont
 - `@kiorly/migration-country-policy-sdk` — fail-closed country packs
 - `@kiorly/migration-cloud-browser-rpa` — ephemeral browser session model + mock executor (no Playwright launch)
 - `@kiorly/migration-intelligence` — non-authoritative mapping / prompt-injection stubs
+- `@kiorly/migration-agent-protocol` — OS-agnostic enrollment + capability negotiation
+- `@kiorly/migration-connectors-database` — read-only DB connector plan stubs
+- `@kiorly/migration-connectors-backup` — quarantine restore-in-isolation stubs
 - `apps/migration-api` — independent API + Hub-owned Prisma schema
 - `apps/browser-execution-worker` — Wave 2 HTTP worker (`POST /sessions`, `GET /health`)
+- `apps/portable-migration-agent` — temporary packaging profile (not zero-install)
 
 See `docs/adr/ADR-211-independent-migration-hub.md` (supersedes Clinic ADR-210 ownership).
 
@@ -29,4 +33,4 @@ npm run start:browser-worker
 
 ## Status
 
-Wave 2 browser RPA + intelligence stubs are FIXTURE_TESTED / SCAFFOLD. Production activation requires legal/residency/connector gates. Never use live PHI for connector development.
+Waves 0–3 foundations: cores/SDKs/router FIXTURE_TESTED; browser RPA + intelligence stubs FIXTURE_TESTED/SCAFFOLD; agent protocol + DB/backup connector stubs FIXTURE_TESTED. Production activation requires legal/residency/signing/connector gates. Never use live PHI for connector development. No unsigned production agent claims. Not AUTHORIZED_LIVE.

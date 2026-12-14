@@ -1,0 +1,6 @@
+{
+  "name": "@kiorly/portable-migration-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portable packaging profile for the migration agent — temporary execution + cleanup; not zero-install; shares agent-protocol with Windows agent"
+}
