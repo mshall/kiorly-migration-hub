@@ -13,7 +13,10 @@
     "test:architecture": "node --import tsx --test \"tests/architecture/**/*.node.test.ts\"",
     "start:api": "npm run start:dev -w @kiorly/migration-api",
     "start:browser-worker": "npm run start:dev -w @kiorly/browser-execution-worker",
-    "typecheck": "tsc -p packages/migration-core/tsconfig.json --noEmit"
+    "typecheck": "tsc -p packages/migration-core/tsconfig.json --noEmit",
+    "prisma:validate": "node scripts/mh-prisma.mjs validate",
+    "prisma:migrate:dry-run": "node scripts/mh-prisma.mjs dry-run",
+    "prisma:migrate:deploy": "node scripts/mh-prisma.mjs migrate-deploy"
   },
   "engines": {
     "node": ">=20"

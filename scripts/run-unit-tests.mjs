@@ -13,7 +13,7 @@ function walk(dir, out = []) {
   return out;
 }
 
-const roots = ["packages", "apps", "tests"];
+const roots = ["packages", "apps", "tests", "scripts"];
 const files = roots.flatMap((r) => {
   try {
     return walk(r);
