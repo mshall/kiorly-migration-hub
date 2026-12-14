@@ -1,4 +1,4 @@
-# Enterprise acceptance gates (Wave 0 snapshot)
+# Enterprise acceptance gates (Wave 0–2 snapshot)
 
 | Gate | Scope | Status | Evidence |
 |---|---|---|---|
@@ -10,10 +10,13 @@
 | F | Execution Provider SDK | FIXTURE_TESTED | Browser file provider |
 | G | Intelligent Execution Router | FIXTURE_TESTED | Scoring core; no live routing |
 | H | Connector SDK/Registry | FIXTURE_TESTED | Lifecycle registry + file adapters |
-| I–O | Browser/native/RPA/DB | SCAFFOLD / EXTERNAL_BLOCKED | Extension + Windows agent scaffolds; signing blocked |
+| I–O | Browser/native/RPA/DB | PARTIAL | Extension + Windows agent scaffolds; Cloud Browser RPA session + mock worker FIXTURE_TESTED/SCAFFOLD; signing + live Playwright EXTERNAL_BLOCKED |
+| I2 | Cloud Browser RPA policy + session | FIXTURE_TESTED | `packages/cloud-browser-rpa` + `@kiorly/migration-security-policy` SSRF/action gates |
+| I3 | Browser execution worker HTTP | SCAFFOLD | `apps/browser-execution-worker` health + session create |
+| P | Non-authoritative AI assist | FIXTURE_TESTED | `packages/migration-intelligence` mapping suggestions + prompt-injection guard; never invents clinical values |
 | R | Six-vertical integration | SCAFFOLD | Manifests only; receivers product-owned |
 | AA | Country packs | FIXTURE_TESTED | EG foundation fail-closed; XX synthetic |
 | AM | CI/CD independent | PARTIAL | Workflow present; no remote repo yet |
 | AO | External activation | EXTERNAL_BLOCKED | Legal, signing, GH create, residency |
 
-Honest maturity: Wave 0 architectural correction **in progress** — not 9.9, not AUTHORIZED_LIVE.
+Honest maturity: Wave 2 browser/intelligence scaffolds **FIXTURE_TESTED / SCAFFOLD** — not AUTHORIZED_LIVE, not production-ready.

@@ -11,7 +11,10 @@ Independent shared platform service for universal, authorized data migration ont
 - `@kiorly/migration-target-adapter-sdk` — product adapters (incl. synthetic 7th product)
 - `@kiorly/migration-execution-provider-sdk` — browser / agent / RPA providers
 - `@kiorly/migration-country-policy-sdk` — fail-closed country packs
+- `@kiorly/migration-cloud-browser-rpa` — ephemeral browser session model + mock executor (no Playwright launch)
+- `@kiorly/migration-intelligence` — non-authoritative mapping / prompt-injection stubs
 - `apps/migration-api` — independent API + Hub-owned Prisma schema
+- `apps/browser-execution-worker` — Wave 2 HTTP worker (`POST /sessions`, `GET /health`)
 
 See `docs/adr/ADR-211-independent-migration-hub.md` (supersedes Clinic ADR-210 ownership).
 
@@ -21,8 +24,9 @@ See `docs/adr/ADR-211-independent-migration-hub.md` (supersedes Clinic ADR-210 o
 npm install
 npm run test:unit
 npm run test:architecture
+npm run start:browser-worker
 ```
 
 ## Status
 
-Wave 0 architectural correction in progress. Production activation requires legal/residency/connector gates. Never use live PHI for connector development.
+Wave 2 browser RPA + intelligence stubs are FIXTURE_TESTED / SCAFFOLD. Production activation requires legal/residency/connector gates. Never use live PHI for connector development.
