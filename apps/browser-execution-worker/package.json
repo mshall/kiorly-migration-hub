@@ -1,0 +1,13 @@
+{
+  "name": "@kiorly/browser-execution-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start:dev": "node --import tsx src/main.ts",
+    "test": "node --import tsx --test src/**/*.node.test.ts"
+  },
+  "dependencies": {
+    "@kiorly/migration-cloud-browser-rpa": "*"
+  }
+}
