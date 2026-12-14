@@ -1,0 +1,16 @@
+{
+  "countryCode": "SA",
+  "version": "0.1.0",
+  "status": "FOUNDATION",
+  "approvedProcessingLocations": [],
+  "crossBorderTransferAllowed": false,
+  "requiresLegalSignOff": true,
+  "defaultCurrency": "SAR",
+  "defaultLocale": "ar",
+  "defaultTimezone": "Asia/Riyadh",
+  "languages": [
+    "ar",
+    "en"
+  ],
+  "notes": "Foundation only \u2014 not legal readiness. Fail-closed until counsel + residency approval."
+}

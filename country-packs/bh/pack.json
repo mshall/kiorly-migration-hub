@@ -1,0 +1,16 @@
+{
+  "countryCode": "BH",
+  "version": "0.1.0",
+  "status": "FOUNDATION",
+  "approvedProcessingLocations": [],
+  "crossBorderTransferAllowed": false,
+  "requiresLegalSignOff": true,
+  "defaultCurrency": "BHD",
+  "defaultLocale": "ar",
+  "defaultTimezone": "Asia/Bahrain",
+  "languages": [
+    "ar",
+    "en"
+  ],
+  "notes": "Foundation only \u2014 not legal readiness. Fail-closed until counsel + residency approval."
+}

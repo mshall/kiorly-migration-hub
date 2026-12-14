@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Kiorly Migration Assistant",
+  "version": "0.1.0",
+  "description": "Authorized, job-bound extraction helper for Kiorly Migration Hub. Scaffold only.",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": [],
+  "action": {
+    "default_title": "Kiorly Migration (scaffold)"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
