@@ -1,0 +1,9 @@
+{
+  "productId": "synthetic_future_product",
+  "productName": "Synthetic Future Product",
+  "productVersion": "0.0.1",
+  "adapterVersion": "0.1.0",
+  "certificationStatus": "FIXTURE_TESTED",
+  "entityTypes": ["SYNTHETIC_ENTITY"],
+  "supportedCountries": ["XX"]
+}

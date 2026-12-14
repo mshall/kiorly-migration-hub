@@ -1,0 +1,13 @@
+{
+  "countryCode": "EG",
+  "version": "0.1.0",
+  "status": "FOUNDATION",
+  "approvedProcessingLocations": ["eu-central-1"],
+  "crossBorderTransferAllowed": false,
+  "requiresLegalSignOff": true,
+  "defaultCurrency": "EGP",
+  "defaultLocale": "ar",
+  "defaultTimezone": "Africa/Cairo",
+  "languages": ["ar", "en"],
+  "notes": "PDPC / cross-border approval required before AUTHORIZED_LIVE. Path A Frankfurt pending legal sign-off."
+}

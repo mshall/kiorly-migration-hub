@@ -1,0 +1,13 @@
+{
+  "countryCode": "XX",
+  "version": "0.1.0",
+  "status": "AUTHORIZED_LIVE",
+  "approvedProcessingLocations": ["test-lab"],
+  "crossBorderTransferAllowed": true,
+  "requiresLegalSignOff": false,
+  "defaultCurrency": "XXX",
+  "defaultLocale": "en",
+  "defaultTimezone": "UTC",
+  "languages": ["en"],
+  "notes": "Synthetic country for conformance proofs only."
+}
