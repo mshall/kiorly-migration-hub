@@ -1,0 +1,12 @@
+{
+  "switch.quotation.title": "تقدير برنامج التحويل",
+  "switch.quotation.disclaimer": "تقدير فقط — وليس سعراً ثابتاً مضموناً.",
+  "switch.quotation.confidence": "مستوى الثقة",
+  "migration.job.status": "حالة مهمة الترحيل",
+  "migration.job.stage": "المرحلة",
+  "migration.cutover.rehearsal": "تمرين التحويل النهائي",
+  "migration.cutover.live_forbidden": "التحويل النهائي المباشر غير متاح في هذه البيئة.",
+  "migration.authz.denied": "تم رفض التفويض",
+  "migration.residency.fail_closed": "سياسة الإقامة منعت هذا الطلب.",
+  "migration.connector.draft_only": "مسودة الموصل غير ملزمة حتى يتم التحقق منها."
+}

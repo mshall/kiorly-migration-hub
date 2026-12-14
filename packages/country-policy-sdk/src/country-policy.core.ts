@@ -54,6 +54,34 @@ export const EG_FOUNDATION: CountryPolicyPack = {
   status: "FOUNDATION",
 };
 
+/** SA GCC stub — empty approved cells; fail-closed until counsel + residency approval. */
+export const SA_FOUNDATION: CountryPolicyPack = {
+  countryCode: "SA",
+  version: "0.1.0",
+  approvedProcessingLocations: [],
+  crossBorderTransferAllowed: false,
+  requiresLegalSignOff: true,
+  defaultCurrency: "SAR",
+  defaultLocale: "ar",
+  defaultTimezone: "Asia/Riyadh",
+  languages: ["ar", "en"],
+  status: "FOUNDATION",
+};
+
+/** AE GCC stub — empty approved cells; fail-closed until counsel + residency approval. */
+export const AE_FOUNDATION: CountryPolicyPack = {
+  countryCode: "AE",
+  version: "0.1.0",
+  approvedProcessingLocations: [],
+  crossBorderTransferAllowed: false,
+  requiresLegalSignOff: true,
+  defaultCurrency: "AED",
+  defaultLocale: "ar",
+  defaultTimezone: "Asia/Dubai",
+  languages: ["ar", "en"],
+  status: "FOUNDATION",
+};
+
 export const XX_SYNTHETIC: CountryPolicyPack = {
   countryCode: "XX",
   version: "0.1.0",

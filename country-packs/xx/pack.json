@@ -9,5 +9,11 @@
   "defaultLocale": "en",
   "defaultTimezone": "UTC",
   "languages": ["en"],
-  "notes": "Synthetic country for conformance proofs only."
+  "notes": "Synthetic country for conformance proofs only.",
+  "residencyPolicy": {
+    "failClosed": true,
+    "liveClaimsAllowed": false,
+    "evidenceLabel": "FIXTURE_TESTED",
+    "syntheticOnly": true
+  }
 }

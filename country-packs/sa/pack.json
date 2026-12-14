@@ -12,5 +12,10 @@
     "ar",
     "en"
   ],
-  "notes": "Foundation only \u2014 not legal readiness. Fail-closed until counsel + residency approval."
+  "notes": "Foundation only \u2014 not legal readiness. Fail-closed until counsel + residency approval.",
+  "residencyPolicy": {
+    "failClosed": true,
+    "liveClaimsAllowed": false,
+    "evidenceLabel": "FOUNDATION"
+  }
 }

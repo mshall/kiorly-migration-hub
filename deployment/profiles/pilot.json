@@ -1,0 +1,17 @@
+{
+  "profileId": "pilot",
+  "displayName": "Controlled pilot (non-prod credentials)",
+  "status": "SCAFFOLD",
+  "evidenceLabel": "SCAFFOLD",
+  "allowed": true,
+  "residencyCellDefault": "test-lab",
+  "authzMode": "fixture_tokens",
+  "database": {
+    "required": true,
+    "urlEnv": "MH_DATABASE_URL",
+    "migrateDeploy": true
+  },
+  "liveCutover": false,
+  "liveConnectors": false,
+  "notes": "Pilot scaffolding only — still not AUTHORIZED_LIVE; legal/residency gates remain EXTERNAL_BLOCKED."
+}
