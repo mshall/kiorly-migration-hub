@@ -28,9 +28,13 @@ See `docs/adr/ADR-211-independent-migration-hub.md` (supersedes Clinic ADR-210 o
 npm install
 npm run test:unit
 npm run test:architecture
+npm run start:api
 npm run start:browser-worker
+npm run prisma:validate
+npm run prisma:migrate:dry-run
+# npm run prisma:migrate:deploy   # requires MH_DATABASE_URL; IMPLEMENTED_UNVERIFIED without Hub DB
 ```
 
 ## Status
 
-Waves 0–3 foundations: cores/SDKs/router FIXTURE_TESTED; browser RPA + intelligence stubs FIXTURE_TESTED/SCAFFOLD; agent protocol + DB/backup connector stubs FIXTURE_TESTED. Production activation requires legal/residency/signing/connector gates. Never use live PHI for connector development. No unsigned production agent claims. Not AUTHORIZED_LIVE.
+Waves 0–6 depth: cores/SDKs/router FIXTURE_TESTED; job HTTP API + shared authz stub FIXTURE_TESTED; Hub Prisma validate/dry-run FIXTURE_TESTED (migrate deploy IMPLEMENTED_UNVERIFIED); cutover/rollback rehearsal Hub surface FIXTURE_TESTED; switch quotation FIXTURE_TESTED; browser RPA + agents remain SCAFFOLD / EXTERNAL_BLOCKED. Production activation requires legal/residency/signing/live IdP/connector gates. Never use live PHI for connector development. No unsigned production agent claims. Not AUTHORIZED_LIVE.
