@@ -1,0 +1,24 @@
+{
+  "profileId": "prod",
+  "displayName": "Production",
+  "status": "EXTERNAL_BLOCKED",
+  "evidenceLabel": "EXTERNAL_BLOCKED",
+  "allowed": false,
+  "residencyCellDefault": null,
+  "authzMode": "live_idp",
+  "database": {
+    "required": true,
+    "urlEnv": "MH_DATABASE_URL",
+    "migrateDeploy": true
+  },
+  "liveCutover": false,
+  "liveConnectors": false,
+  "blockers": [
+    "legal_residency_sign_off",
+    "live_idp",
+    "signed_agents",
+    "certified_connectors",
+    "production_hub_db_credentials"
+  ],
+  "notes": "Production profile is EXTERNAL_BLOCKED — never activate from this repo without explicit authorization."
+}

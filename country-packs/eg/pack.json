@@ -9,5 +9,10 @@
   "defaultLocale": "ar",
   "defaultTimezone": "Africa/Cairo",
   "languages": ["ar", "en"],
-  "notes": "PDPC / cross-border approval required before AUTHORIZED_LIVE. Path A Frankfurt pending legal sign-off."
+  "notes": "PDPC / cross-border approval required before AUTHORIZED_LIVE. Path A Frankfurt pending legal sign-off.",
+  "residencyPolicy": {
+    "failClosed": true,
+    "liveClaimsAllowed": false,
+    "evidenceLabel": "FOUNDATION"
+  }
 }

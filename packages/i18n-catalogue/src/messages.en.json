@@ -1,0 +1,12 @@
+{
+  "switch.quotation.title": "Switch program estimate",
+  "switch.quotation.disclaimer": "Estimate only — not a guaranteed fixed price.",
+  "switch.quotation.confidence": "Confidence",
+  "migration.job.status": "Migration job status",
+  "migration.job.stage": "Stage",
+  "migration.cutover.rehearsal": "Cutover rehearsal",
+  "migration.cutover.live_forbidden": "Live cutover is not available in this environment.",
+  "migration.authz.denied": "Authorization denied",
+  "migration.residency.fail_closed": "Residency policy blocked this request.",
+  "migration.connector.draft_only": "Connector draft is non-authoritative until validated."
+}

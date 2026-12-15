@@ -1,0 +1,17 @@
+{
+  "profileId": "dev",
+  "displayName": "Local development",
+  "status": "SCAFFOLD",
+  "evidenceLabel": "SCAFFOLD",
+  "allowed": true,
+  "residencyCellDefault": "test-lab",
+  "authzMode": "fixture_tokens",
+  "database": {
+    "required": false,
+    "urlEnv": "MH_DATABASE_URL",
+    "migrateDeploy": false
+  },
+  "liveCutover": false,
+  "liveConnectors": false,
+  "notes": "Local Hub stubs only — synthetic jobs; no PHI."
+}
