@@ -29,3 +29,8 @@ export * from "./security/job-access.core";
 export * from "./security/prohibited-ops.core";
 export * from "./agent/agent-capability-contract.core";
 export * from "./canonical/record-envelope.core";
+export * from "./i18n/source-text.core.js";
+export * from "./i18n/field-parse.core.js";
+export * from "./i18n/header-alias.core.js";
+export * from "./i18n/localized-export.core.js";
+export * from "./i18n/import-pipeline.core.js";
