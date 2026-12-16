@@ -1,0 +1,29 @@
+{
+  "stream": "kiorly-migration-hub",
+  "rule": "Streams are ordered. A supplement is queued once after the active parent stream and must not start a competing branch. No automatic scheduler exists; resume from the active handover and the evidence pointer.",
+  "queue": [
+    {
+      "id": "MH-PARENT-2026-12-16",
+      "title": "Kiorly Migration Hub — Enterprise Execution and Qualification (F01–F10, M01–M32)",
+      "status": "ACTIVE",
+      "started": true,
+      "evidence": "_docs/WAVE_A_BASELINE_2026-12-16.md",
+      "note": "Wave A F04 correction merged in Hub PR #5 (main 40d479ca). Baseline recorded; F01 persistence, F02 ownership fencing, F05 rehearsal evidence rejection, F06 full E2E, F10 typecheck remain open."
+    },
+    {
+      "id": "MH-SUP01",
+      "title": "Migration Hub Supplement 01 — Universal Source Coverage, Progressive Switching and Egypt Launch Activation",
+      "status": "QUEUED_AFTER_MH_PARENT",
+      "started": false,
+      "dependsOn": [
+        "MH-PARENT-2026-12-16"
+      ],
+      "evidence": "_docs/supplements/MH_SUPPLEMENT_01.md",
+      "resumePointer": "_docs/supplements/SUPPLEMENT_01_QUEUE_ENTRY.md",
+      "sha256": "69582e0a6d7f49f505348f701b4d36abd294d450622f109f4eb8b551b875266c",
+      "sizeBytes": 30364,
+      "lines": 158,
+      "tests": "U01–U32 (additive to M01–M32)"
+    }
+  ]
+}
