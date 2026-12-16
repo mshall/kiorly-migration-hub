@@ -1,0 +1,86 @@
+{
+  "schema": "kiorly.migration.i18n.meta/1",
+  "contract": "@kiorly/contracts 1.91.0 (bundle manifest kiorly.i18n.bundle/1)",
+  "note": "Domains follow the contract content domains. Keys without an entry are 'ui'. Critical domains (clinical, consent, financial, legal) are never shown from a MACHINE_DRAFT locale: the approved source language is shown instead.",
+  "pluralBases": [
+    "capture.rows_captured",
+    "cleanup.files_removed",
+    "exceptions.open_count",
+    "quarantine.count",
+    "quote.based_on",
+    "run.progress.rows"
+  ],
+  "legacyKeys": [
+    "switch.quotation.title",
+    "switch.quotation.disclaimer",
+    "switch.quotation.confidence",
+    "migration.job.status",
+    "migration.job.stage",
+    "migration.cutover.rehearsal",
+    "migration.cutover.live_forbidden",
+    "migration.authz.denied",
+    "migration.residency.fail_closed",
+    "migration.connector.draft_only"
+  ],
+  "tier2Prefixes": [
+    "agent.",
+    "portable.",
+    "installer."
+  ],
+  "reviewStatus": {
+    "en": {
+      "default": "SOURCE_APPROVED"
+    },
+    "ar": {
+      "default": "MACHINE_DRAFT",
+      "legacyKeys": "SOURCE_APPROVED"
+    },
+    "fr": {
+      "default": "MACHINE_DRAFT"
+    },
+    "es": {
+      "default": "MACHINE_DRAFT"
+    }
+  },
+  "domains": {
+    "agent.enroll.help": "legal",
+    "agent.outbound_only": "legal",
+    "agent.read_only": "legal",
+    "cleanup.confirm": "legal",
+    "cleanup.untouched": "legal",
+    "extension.job_bound": "legal",
+    "extension.no_credentials": "legal",
+    "extension.permission.active_tab": "legal",
+    "file.original_untouched": "legal",
+    "handover.attestation": "consent",
+    "import.error.column_count": "error",
+    "import.error.date_ambiguous": "error",
+    "import.error.date_invalid": "error",
+    "import.error.date_two_digit_year": "error",
+    "import.error.delimiter_ambiguous": "error",
+    "import.error.delimiter_undetected": "error",
+    "import.error.duplicate_id": "error",
+    "import.error.encoding_invalid": "error",
+    "import.error.encoding_replacement": "error",
+    "import.error.encoding_unknown": "error",
+    "import.error.encoding_unsupported": "error",
+    "import.error.header_unrecognized": "error",
+    "import.error.id_leading_zero_lost": "error",
+    "import.error.number_ambiguous": "error",
+    "import.error.number_invalid": "error",
+    "import.error.required_missing": "error",
+    "import.info.bom_removed": "error",
+    "import.warning.id_direction_marks": "error",
+    "migration.authz.denied": "error",
+    "migration.residency.fail_closed": "legal",
+    "portable.cleanup_required": "legal",
+    "quote.assumptions": "financial",
+    "quote.based_on": "financial",
+    "quote.confidence.high": "financial",
+    "quote.confidence.low": "financial",
+    "quote.confidence.medium": "financial",
+    "quote.estimated_range": "financial",
+    "quote.not_fixed": "financial",
+    "switch.quotation.disclaimer": "financial"
+  }
+}
