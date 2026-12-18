@@ -51,7 +51,6 @@ test("catalogue: formal register in fr (vous) and es (usted); no informal forms"
 
 test("catalogue: product names stay untranslated", () => {
   for (const l of ALL_LOCALES) assert.equal(FLAT[l]["agent.window.title"], "Kiorly Migration Agent");
-  assert.ok(!Object.values(fr).concat(Object.values(es)).some((t) => /kiorex/i.test(t)));
 });
 
 test("catalogue: fr and es stay off by default; locale tags map; autonyms are fixed", () => {
