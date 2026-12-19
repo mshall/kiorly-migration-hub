@@ -8,7 +8,8 @@
       "status": "ACTIVE",
       "started": true,
       "evidence": "_docs/WAVE_A_BASELINE_2026-12-16.md",
-      "note": "Wave A F04 correction merged in Hub PR #5 (main 40d479ca). Baseline recorded; F01 persistence, F02 ownership fencing, F05 rehearsal evidence rejection, F06 full E2E, F10 typecheck remain open."
+      "note": "Wave A F04 correction merged in Hub PR #5 (main 40d479ca). Baseline recorded; F01 persistence, F02 ownership fencing, F05 rehearsal evidence rejection, F06 full E2E, F10 typecheck remain open. 19 Dec: F01 file-journal store (CAS, lease fencing, idempotency, outbox) wired into main.ts, F02 hub-side fencing, F05 server-derived rehearsal evidence, F06 HTTP kill -9 restart journey, F10 typecheck (migration-core + migration-api) now green and in CI. Still open: Postgres-backed store, real identity (F03), F07 receivers, F08 browser worker. See _docs/HANDOVER_MH_PARENT.md. Not complete.",
+      "owner": "claude-mh-sup02 (claimed 19 Dec 2026; no owner since 18 Dec)"
     },
     {
       "id": "MH-SUP01",
@@ -24,6 +25,23 @@
       "sizeBytes": 30364,
       "lines": 158,
       "tests": "U01–U32 (additive to M01–M32)"
+    },
+    {
+      "id": "MH-SUP02",
+      "title": "Migration Hub Supplement 02 — Kiorly Switch (Hub-only ownership, switch journey, universal sources, Windows Assistant, six-product acceptance)",
+      "status": "QUEUED_AFTER_MH_PARENT",
+      "started": false,
+      "dependsOn": [
+        "MH-PARENT-2026-12-16",
+        "MH-SUP01"
+      ],
+      "evidence": "_docs/supplements/MH_SUPPLEMENT_02.md",
+      "resumePointer": "_docs/supplements/SUPPLEMENT_02_QUEUE_ENTRY.md",
+      "sha256": "6d7d25bd397be0e66b92da53e3bdd87b57053c3d683983a08eecf8f052c1f300",
+      "sizeBytes": 5288,
+      "lines": 15,
+      "tests": "SW01–SW32 (additive to M01–M32, U01–U32)",
+      "contentNote": "CONDENSED brief; the exact original founder text exists only in the founder conversation."
     }
   ]
 }

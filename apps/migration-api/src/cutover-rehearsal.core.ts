@@ -115,3 +115,58 @@ export function syntheticJob(partial: Partial<JobRecord> & Pick<JobRecord, "id" 
     ...partial,
   };
 }
+
+/** Fields a caller must never assert: the Hub derives them from its own recorded history. */
+const CALLER_ASSERTED = [
+  "stageOverride",
+  "authorizationStatus",
+  "reconciliationStatus",
+  "providerAccepted",
+  "validationEvidencePresent",
+  "freezeWindowActive",
+  "sourceSystemIntact",
+  "linkedJobIds",
+  "postCutoverActivity",
+] as const;
+
+export function callerAssertedKeys(body: Record<string, unknown>): string[] {
+  return CALLER_ASSERTED.filter((k) => k in body);
+}
+
+export type JournalRehearsalResult = CutoverRehearsalResult & {
+  evidenceSource: "HUB_STAGE_HISTORY";
+  /** A rehearsal receipt can never authorise a real commit (contract rule 03). */
+  satisfiesRealCommit: false;
+  derived: Record<string, unknown>;
+};
+
+/**
+ * Evidence is derived from stages the job really passed through (outbox of committed stage
+ * changes), not from request JSON. Anything the Hub has no record of stays unknown/false, so
+ * `freezeWindowActive` (no recorded freeze window yet) keeps `canGoLive` false.
+ */
+export async function rehearseCutoverFromJournal(
+  store: JobStore,
+  job: JobRecord,
+): Promise<JournalRehearsalResult> {
+  const history = (await store.listOutbox()).filter((e) => e.jobId === job.id);
+  const reached = new Set<string>(history.map((e) => e.payload.to));
+  const derived = {
+    authorizationStatus: reached.has("CUSTOMER_APPROVED") ? "VERIFIED" : "DRAFT",
+    reconciliationStatus: reached.has("FINAL_RECONCILIATION") ? "VERIFIED" : "DRAFT",
+    providerAccepted: reached.has("PROVIDER_REVIEW"),
+    validationEvidencePresent: reached.has("QUALITY_VALIDATION"),
+    freezeWindowActive: false,
+  };
+  const checklist = evaluateCutoverChecklist({ currentStage: job.stage, ...derived });
+  return {
+    jobId: job.id,
+    stage: job.stage,
+    checklist,
+    evidenceLabel: "FIXTURE_TESTED",
+    liveCutover: false,
+    evidenceSource: "HUB_STAGE_HISTORY",
+    satisfiesRealCommit: false,
+    derived,
+  };
+}

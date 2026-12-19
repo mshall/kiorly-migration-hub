@@ -4,13 +4,13 @@
  */
 import { createServer } from "node:http";
 import { createHttpHandler, bootstrapRegistries } from "./http-app";
-import { createMemoryJobStore } from "./job-orchestrator.core";
+import { createStoreFromEnv } from "./store-config.core";
 
 bootstrapRegistries();
 
 const port = Number(process.env.MH_API_PORT ?? 3040);
-const store = createMemoryJobStore();
-const handler = createHttpHandler({ store });
+const { store, kind: storeKind } = createStoreFromEnv(process.env);
+const handler = createHttpHandler({ store, storeKind });
 
 const server = createServer((req, res) => {
   void handler(req, res);
