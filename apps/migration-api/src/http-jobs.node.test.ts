@@ -107,8 +107,8 @@ describe("Migration API job HTTP routes", () => {
         }),
       });
 
-      // Move to CUTOVER_APPROVAL via stage override on rehearse only (no live worker).
-      const cut = await fetch(`${base}/api/v1/migration/jobs/http-job-rehearse/cutover/rehearse`, {
+      // F05: caller-asserted evidence and stage overrides are rejected, never trusted.
+      const forged = await fetch(`${base}/api/v1/migration/jobs/http-job-rehearse/cutover/rehearse`, {
         method: "POST",
         headers: { authorization: auth, "content-type": "application/json" },
         body: JSON.stringify({
@@ -120,17 +120,32 @@ describe("Migration API job HTTP routes", () => {
           freezeWindowActive: true,
         }),
       });
+      assert.equal(forged.status, 400);
+      const forgedBody = (await forged.json()) as { error: string; rejectedFields: string[] };
+      assert.equal(forgedBody.error, "CALLER_EVIDENCE_REJECTED");
+      assert.equal(forgedBody.rejectedFields.length, 6);
+
+      const cut = await fetch(`${base}/api/v1/migration/jobs/http-job-rehearse/cutover/rehearse`, {
+        method: "POST",
+        headers: { authorization: auth, "content-type": "application/json" },
+        body: "{}",
+      });
       assert.equal(cut.status, 200);
-      const cutBody = (await cut.json()) as { liveCutover: boolean; checklist: { canGoLive: boolean } };
+      const cutBody = (await cut.json()) as {
+        liveCutover: boolean;
+        stage: string;
+        satisfiesRealCommit: boolean;
+        checklist: { canGoLive: boolean };
+      };
       assert.equal(cutBody.liveCutover, false);
-      assert.equal(cutBody.checklist.canGoLive, true);
+      assert.equal(cutBody.stage, "REQUESTED");
+      assert.equal(cutBody.satisfiesRealCommit, false);
+      assert.equal(cutBody.checklist.canGoLive, false);
 
       const rb = await fetch(`${base}/api/v1/migration/jobs/http-job-rehearse/rollback/rehearse`, {
         method: "POST",
         headers: { authorization: auth, "content-type": "application/json" },
         body: JSON.stringify({
-          stageOverride: "INITIAL_IMPORT",
-          sourceSystemIntact: true,
           rollbackRequested: true,
         }),
       });

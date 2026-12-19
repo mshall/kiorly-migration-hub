@@ -13,10 +13,11 @@ import {
   getJob,
   listJobs,
   transitionJob,
+  JobStoreError,
   type JobStore,
   type OrchestratorDeps,
 } from "./job-orchestrator.core";
-import { rehearseCutover, rehearseRollback } from "./cutover-rehearsal.core";
+import { rehearseRollback, rehearseCutoverFromJournal, callerAssertedKeys } from "./cutover-rehearsal.core";
 import type { MhStage } from "@kiorly/migration-core";
 
 let bootstrapped = false;
@@ -33,6 +34,7 @@ export type HttpAppDeps = {
   store: JobStore;
   clinicFacadeOwnsJob?: (jobId: string) => Promise<boolean>;
   flagEnabled?: (key: string) => boolean;
+  storeKind?: "durable_journal" | "memory_fixture";
 };
 
 function json(res: ServerResponse, status: number, body: unknown): void {
@@ -87,6 +89,14 @@ function requireAuth(
   return result.principal;
 }
 
+const CONFLICT_CODES = new Set([
+  "ILLEGAL_TRANSITION",
+  "VERSION_CONFLICT",
+  "LEASE_HELD",
+  "FENCE_REJECTED",
+  "LEASE_NOT_HELD",
+]);
+
 function matchJobPath(url: string): { jobId: string; rest: string } | null {
   const m = /^\/api\/v1\/migration\/jobs\/([^/]+)(?:\/(.*))?$/.exec(url);
   if (!m) return null;
@@ -116,6 +126,7 @@ export function createHttpHandler(appDeps: HttpAppDeps) {
         service: "kiorly-migration-hub",
         flag: MIGRATION_HUB_FLAG,
         database: process.env.MH_DATABASE_URL ? "configured" : "not_configured",
+        jobStore: appDeps.storeKind ?? "memory_fixture",
         products: listTargetProducts().map((p) => p.productId),
         executionProviders: listExecutionProviders().map((p) => p.providerId),
         jobsApi: "FIXTURE_TESTED",
@@ -185,7 +196,13 @@ export function createHttpHandler(appDeps: HttpAppDeps) {
         const principal = requireAuth(req, res, ["mh.jobs.transition"]);
         if (!principal) return;
         try {
-          const body = (await readJson(req)) as { to?: string; evidence?: unknown };
+          const body = (await readJson(req)) as {
+            to?: string;
+            evidence?: unknown;
+            expectedVersion?: number;
+            leaseToken?: number;
+            idempotencyKey?: string;
+          };
           if (!body.to) {
             json(res, 400, { error: "to_required" });
             return;
@@ -196,16 +213,58 @@ export function createHttpHandler(appDeps: HttpAppDeps) {
             actorRef: principal.subject,
             evidence: body.evidence,
             actor: toActor(principal),
+            expectedVersion: typeof body.expectedVersion === "number" ? body.expectedVersion : undefined,
+            fence:
+              typeof body.leaseToken === "number"
+                ? { ownerId: principal.subject, token: body.leaseToken }
+                : undefined,
+            idempotencyKey: typeof body.idempotencyKey === "string" ? body.idempotencyKey : undefined,
           });
           if (!result.ok) {
             const status =
-              result.code === "NOT_FOUND" ? 404 : result.code === "ILLEGAL_TRANSITION" ? 409 : 403;
+              result.code === "NOT_FOUND"
+                ? 404
+                : CONFLICT_CODES.has(result.code)
+                  ? 409
+                  : 403;
             json(res, status, { error: result.code });
             return;
           }
           json(res, 200, { job: result.job, phi: false });
           return;
         } catch {
+          json(res, 400, { error: "invalid_json" });
+          return;
+        }
+      }
+
+      if (method === "POST" && (jobPath.rest === "lease" || jobPath.rest === "lease/release")) {
+        const principal = requireAuth(req, res, ["mh.jobs.transition"]);
+        if (!principal) return;
+        const access = await getJob(deps, { jobId: jobPath.jobId, actor: toActor(principal) });
+        if (!access.ok) {
+          json(res, access.code === "NOT_FOUND" ? 404 : 403, { error: access.code });
+          return;
+        }
+        try {
+          const body = (await readJson(req)) as { ttlMs?: number; leaseToken?: number };
+          if (jobPath.rest === "lease") {
+            const ttl = Math.min(Math.max(Number(body.ttlMs ?? 30_000), 1_000), 300_000);
+            const lease = await deps.store.acquireLease(jobPath.jobId, principal.subject, ttl);
+            json(res, 200, { lease: { token: lease.token, expiresAtMs: lease.expiresAtMs }, phi: false });
+          } else {
+            await deps.store.releaseLease(jobPath.jobId, {
+              ownerId: principal.subject,
+              token: Number(body.leaseToken),
+            });
+            json(res, 200, { released: true });
+          }
+          return;
+        } catch (e) {
+          if (e instanceof JobStoreError) {
+            json(res, CONFLICT_CODES.has(e.code) ? 409 : 404, { error: e.code });
+            return;
+          }
           json(res, 400, { error: "invalid_json" });
           return;
         }
@@ -221,20 +280,13 @@ export function createHttpHandler(appDeps: HttpAppDeps) {
         }
         try {
           const body = (await readJson(req)) as Record<string, unknown>;
-          const result = await rehearseCutover(deps.store, {
-            jobId: jobPath.jobId,
-            stageOverride: typeof body.stageOverride === "string" ? body.stageOverride : undefined,
-            authorizationStatus: body.authorizationStatus as string | undefined,
-            reconciliationStatus: body.reconciliationStatus as string | undefined,
-            providerAccepted: body.providerAccepted as boolean | undefined,
-            validationEvidencePresent: body.validationEvidencePresent as boolean | undefined,
-            freezeWindowActive: body.freezeWindowActive as boolean | undefined,
-          });
-          if (!result.ok) {
-            json(res, 404, { error: result.code });
+          const rejected = callerAssertedKeys(body);
+          if (rejected.length > 0) {
+            json(res, 400, { error: "CALLER_EVIDENCE_REJECTED", rejectedFields: rejected });
             return;
           }
-          json(res, 200, result.result);
+          const result = await rehearseCutoverFromJournal(deps.store, access.job);
+          json(res, 200, result);
           return;
         } catch {
           json(res, 400, { error: "invalid_json" });
@@ -252,12 +304,14 @@ export function createHttpHandler(appDeps: HttpAppDeps) {
         }
         try {
           const body = (await readJson(req)) as Record<string, unknown>;
+          const rejected = callerAssertedKeys(body);
+          if (rejected.length > 0) {
+            json(res, 400, { error: "CALLER_EVIDENCE_REJECTED", rejectedFields: rejected });
+            return;
+          }
           const result = await rehearseRollback(deps.store, {
             jobId: jobPath.jobId,
-            stageOverride: typeof body.stageOverride === "string" ? body.stageOverride : undefined,
-            sourceSystemIntact: body.sourceSystemIntact as boolean | undefined,
-            linkedJobIds: body.linkedJobIds as string[] | undefined,
-            postCutoverActivity: body.postCutoverActivity as RollbackPlanInputActivity | undefined,
+            // Stage is always the stored stage; rollback intent is the only caller input.
             rollbackRequested: body.rollbackRequested as boolean | undefined,
           });
           if (!result.ok) {
@@ -277,9 +331,4 @@ export function createHttpHandler(appDeps: HttpAppDeps) {
   };
 }
 
-type RollbackPlanInputActivity = {
-  appointments?: number;
-  encounters?: number;
-  payments?: number;
-  uploads?: number;
-};
+

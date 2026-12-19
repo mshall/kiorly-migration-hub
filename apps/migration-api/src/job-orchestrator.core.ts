@@ -12,29 +12,16 @@ import {
   type MhJobAccessSubject,
 } from "@kiorly/migration-core";
 
-export type JobRecord = {
-  id: string;
-  projectId: string;
-  stage: MhStage;
-  residencyCell: string;
-  executionPlanFp: string | null;
-  version: number;
-  /** Tenant bound for object-level access — synthetic refs only. */
-  tenantId: string | null;
-  createdBy: string;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type JobStore = {
-  get(id: string): Promise<JobRecord | null>;
-  save(
-    job: JobRecord,
-    event?: { from: MhStage; to: MhStage; actorRef: string; evidence?: unknown },
-  ): Promise<JobRecord>;
-  list(filter?: { tenantId?: string | null; projectId?: string }): Promise<JobRecord[]>;
-  create(job: JobRecord): Promise<JobRecord>;
-};
+export {
+  type JobRecord,
+  type JobStore,
+  type Lease,
+  type Fence,
+  JobStoreError,
+  createMemoryJobStore,
+  createDurableJobStore,
+} from "./job-journal.core";
+import { type JobRecord, type JobStore, type Fence, JobStoreError } from "./job-journal.core";
 
 export type OrchestratorDeps = {
   store: JobStore;
@@ -58,36 +45,6 @@ function nowIso(): string {
 
 function newId(): string {
   return `mhjob_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
-}
-
-/** In-memory JobStore for Hub API stub / unit fixtures (no Prisma required). */
-export function createMemoryJobStore(seed: JobRecord[] = []): JobStore {
-  const map = new Map<string, JobRecord>(seed.map((j) => [j.id, { ...j }]));
-  return {
-    async get(id) {
-      return map.get(id) ?? null;
-    },
-    async save(job) {
-      map.set(job.id, { ...job });
-      return map.get(job.id)!;
-    },
-    async list(filter) {
-      let rows = [...map.values()];
-      if (filter && "tenantId" in filter) {
-        const t = filter.tenantId ?? null;
-        rows = rows.filter((j) => j.tenantId === t);
-      }
-      if (filter?.projectId) {
-        rows = rows.filter((j) => j.projectId === filter.projectId);
-      }
-      return rows.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-    },
-    async create(job) {
-      if (map.has(job.id)) throw new Error(`duplicate_job:${job.id}`);
-      map.set(job.id, { ...job });
-      return map.get(job.id)!;
-    },
-  };
 }
 
 export async function createJob(
@@ -190,7 +147,19 @@ export async function listJobs(
 
 export async function transitionJob(
   deps: OrchestratorDeps,
-  input: { jobId: string; to: MhStage; actorRef: string; evidence?: unknown; actor?: MhJobAccessSubject },
+  input: {
+    jobId: string;
+    to: MhStage;
+    actorRef: string;
+    evidence?: unknown;
+    actor?: MhJobAccessSubject;
+    /** Optimistic concurrency: reject if the stored version moved. */
+    expectedVersion?: number;
+    /** Lease fence from `acquireLease`; required while a lease is active. */
+    fence?: Fence;
+    idempotencyKey?: string;
+    nowMs?: number;
+  },
 ): Promise<{ ok: true; job: JobRecord } | { ok: false; code: string }> {
   if (!deps.flagEnabled(MIGRATION_HUB_FLAG)) {
     return { ok: false, code: "FLAG_OFF" };
@@ -210,6 +179,13 @@ export async function transitionJob(
     if (!access.ok) return { ok: false, code: access.reason };
   }
 
+  if (input.idempotencyKey) {
+    const prior = await deps.store.getIdempotent(job.id, input.idempotencyKey);
+    if (prior) return { ok: true, job: prior };
+  }
+  if (input.expectedVersion !== undefined && input.expectedVersion !== job.version) {
+    return { ok: false, code: "VERSION_CONFLICT" };
+  }
   const check = validateTransition(job.stage, input.to);
   if (!check.ok) return { ok: false, code: "ILLEGAL_TRANSITION" };
   const next: JobRecord = {
@@ -218,11 +194,21 @@ export async function transitionJob(
     version: job.version + 1,
     updatedAt: nowIso(),
   };
-  const saved = await deps.store.save(next, {
-    from: job.stage,
-    to: input.to,
-    actorRef: input.actorRef,
-    evidence: input.evidence,
-  });
-  return { ok: true, job: saved };
+  try {
+    const saved = await deps.store.save(
+      next,
+      { from: job.stage, to: input.to, actorRef: input.actorRef, evidence: input.evidence },
+      {
+        // CAS always against the version we read, never blind last-writer-wins.
+        expectedVersion: job.version,
+        fence: input.fence,
+        idempotencyKey: input.idempotencyKey,
+        nowMs: input.nowMs,
+      },
+    );
+    return { ok: true, job: saved };
+  } catch (e) {
+    if (e instanceof JobStoreError) return { ok: false, code: e.code };
+    throw e;
+  }
 }

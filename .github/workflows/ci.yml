@@ -15,5 +15,6 @@ jobs:
           node-version: "20"
           cache: npm
       - run: npm install
+      - run: npm run typecheck
       - run: npm run test:architecture
       - run: npm run test:unit
